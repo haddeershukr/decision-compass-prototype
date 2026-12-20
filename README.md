@@ -1,5 +1,5 @@
-# Decision Compass prototype
+# Decision Compass
 
-Clickable prototype for the ITIDA Impact Hackathon (DEC-03): Economic Analyst, Economic Researcher and Decision Maker journeys.
+Clickable prototype for the ITIDA Impact Hackathon (DEC-03).
 
 Live: https://haddeershukr.github.io/decision-compass-prototype/
