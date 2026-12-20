@@ -131,6 +131,24 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .legend i{width:8px;height:8px;border-radius:2px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);opacity:0;transition:.2s;padding:12px 18px;border-radius:12px;background:#E9F1EB;color:#17251C;font-size:14px;font-weight:600;pointer-events:none;z-index:50}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+.panel > *{flex-shrink:0}
+.stage{min-height:560px}
+.seg{display:flex;gap:2px;padding:3px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid var(--line)}
+.seg a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:11px;font-size:13px;font-weight:700;color:var(--muted)}
+.seg a:hover{background:rgba(255,255,255,0.07);color:var(--ink)}
+.seg a[aria-current="page"]{background:rgba(201,231,181,0.14);color:var(--lime)}
+@media (max-width:1320px){.panel{flex-basis:360px}.ptitle{font-size:21px}.big{font-size:40px}}
+@media (max-height:860px){
+  .panel{padding:16px;gap:10px}
+  .ptitle{font-size:20px}
+  .box{padding:12px 14px}
+  .big{font-size:36px}.dots{height:36px}
+  .tile{padding:10px 12px;gap:4px}.tile .tn{font-size:20px}
+  .ask{padding:8px}.askrow input,.send{height:40px}.send{width:40px}
+  .area{min-height:56px;margin-top:-28px;padding:8px 12px}.area .n{font-size:19px}
+}
+@media (max-width:1180px){.seg a span.lbl{display:none}}
 @media (max-width:1100px){.wrap{flex-direction:column}.panel{position:static;flex:none;max-height:none}.stage{min-height:640px}}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
@@ -139,6 +157,10 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <header class="top">
   <a class="back" href="Canvas.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Workspace</a>
   <div class="brand"><b>Evidence map</b><span>Decision Compass · every number traced to its source</span></div>
+  <nav class="seg" aria-label="Workspace views">
+    <a href="EvidenceMap.html" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="6" r="2"></circle><circle cx="19" cy="18" r="2"></circle><path d="M7.5 12h4M11.5 12c2 0 3-6 5.5-6M11.5 12c2 0 3 6 5.5 6"></path></svg><span class="lbl">Evidence map</span></a>
+    <a href="Workspace.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1.5"></rect><rect x="14" y="14" width="7" height="6" rx="1.5"></rect><path d="M10 7h4a2 2 0 0 1 2 2v5"></path></svg><span class="lbl">Classic canvas</span></a>
+  </nav>
   <div class="tools" role="toolbar" aria-label="Map tools">
     <div class="grp">
       <button class="ib" id="vMap" aria-pressed="true" aria-label="Map view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="19" cy="19" r="2"></circle><path d="M7.5 12h9.5M7 11c4-5 7-6 10-6M7 13c4 5 7 6 10 6"></path></svg></button>
@@ -280,8 +302,9 @@ function layout(){
   var span=Math.min(1.15,0.18*(n-1)+0.2);
   var nodesEl=document.getElementById('nodes');nodesEl.innerHTML='';
   items.forEach(function(it,i){
-    var t=n===1?0:(-span+2*span*i/(n-1));
-    var x=ox+Rx*Math.cos(t), y=oy+Ry*Math.sin(t);
+    var step=n>1?Math.max(46,Math.min(78,(Ry*2)/(n-1))):0, half=(n-1)/2*step, Re=Math.max(1,half*1.15);
+    var dy=(i-(n-1)/2)*step, y=oy+dy, x=ox+Rx*Math.sqrt(Math.max(0,1-(dy/Re)*(dy/Re)));
+    var t=Math.asin(Math.max(-1,Math.min(1,dy/Re)));
     var dim=state.issues&&it[2]==='ok';
     var on=i===state.node;
     var col=on?'rgba(201,231,181,0.95)':'rgba(232,217,168,'+(dim?0.12:(0.75-Math.abs(t)*0.35))+')';
