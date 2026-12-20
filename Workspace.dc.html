@@ -195,14 +195,14 @@ const K={
 const B={'':null,ok:['Accepted','#E4F0EE','#0E5E5A'],review:['Needs review','#FBEFE3','#A4500A'],conflict:['Conflict','#FBEFE3','#A4500A'],draft:['AI draft','#E4F0EE','#0E5E5A']};
 const KIT=[
  ['01','INFORMATION','#3D4550',[['Upload document','source','New document','Source · upload'],['Search sources','source','Search result','Source · search'],['Historical archive','source','Archive document','Source · historical']]],
- ['02','INTELLIGENCE','#0E5E5A',[['Extract findings','fact','New finding','Evidence · p.—','review'],['Compare periods','ai','Earlier vs current','Comparison','draft'],['Detect gaps','gap','Missing data','No source found','review']]],
+ ['02','INTELLIGENCE','#0E5E5A',[['Extract findings','fact','New finding','Evidence · p. n/a','review'],['Compare periods','ai','Earlier vs current','Comparison','draft'],['Detect gaps','gap','Missing data','No source found','review']]],
  ['03','ANALYSIS','#0E5E5A',[['Indicator trend','fact','Indicator trend','Indicator comparison'],['Relationship','ai','New relationship','Association, not causality','draft'],['Fiscal impact','ai','Fiscal impact','By spending line','draft']]],
  ['04','DECISION SUPPORT','#A4500A',[['Scenario','assume','New scenario','Assumptions'],['Risk / opportunity','ai','New risk','Decision insight','review'],['Decision insight','ai','Decision insight','For the decision maker','draft']]],
  ['05','REPORTING','#15181C',[['Report section','output','Report section','Report section · draft','draft'],['Executive summary','output','Executive summary','Report section','draft'],['Note','note','Team note','You · now']]]
 ];
 const SEED=()=>({nodes:[
  ['q',0,40,'question','Rising inflation → government expenditure','6 dimensions · period TBC',''],
- ['s1',0,190,'source','State Budget Financial Statement','MoF · Arabic · 64 pp',''],
+ ['s1',0,190,'source','State Budget Financial Statement','MoF · Arabic, 64 pp',''],
  ['s2',0,310,'source','Monthly inflation note','CBE · English',''],
  ['s3',0,430,'source','Subsidy reform study','Institutional archive · historical',''],
  ['s4',0,550,'source','Fiscal Monitor annex','International source · English',''],
@@ -213,7 +213,7 @@ const SEED=()=>({nodes:[
  ['g1',1,620,'gap','Wage bill projection missing','No source found','review'],
  ['a1',2,150,'fact','CPI vs policy rate trend','Indicator comparison',''],
  ['a2',2,300,'ai','Rate ↔ interest cost link','Association, not causality','draft'],
- ['a3',2,450,'ai','Fiscal impact by spending line','Interest · subsidies · wages','draft'],
+ ['a3',2,450,'ai','Fiscal impact by spending line','Interest, subsidies, wages','draft'],
  ['sc',3,130,'assume','Baseline + 2 alternatives','Higher inflation · faster disinflation',''],
  ['di',3,280,'ai','Top risk: interest costs','Decision insight','review'],
  ['r1',3,430,'output','Executive summary','Report section · v3','draft'],
