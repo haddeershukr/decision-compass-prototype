@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence map · Decision Compass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A140F;--ink:#E9F1EB;--muted:#A3B5A8;--dim:#7F9485;--line:rgba(255,255,255,0.08);
+  --panel:rgba(22,40,30,0.72);--card:rgba(255,255,255,0.04);--mint:#A9D99A;--lime:#C9E7B5;
+  --ok:#7CC36E;--warn:#E0A93B;--bad:#E9846B;--gold:#E8D9A8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:
+  radial-gradient(900px 600px at 14% 50%,rgba(56,110,74,0.28),transparent 60%),
+  radial-gradient(700px 500px at 70% 10%,rgba(124,195,110,0.08),transparent 60%),
+  linear-gradient(180deg,#0C1912 0%,#08110C 100%);min-height:100vh;overflow-x:hidden}
+a{color:var(--lime);text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px;border-radius:10px}
+.sr{position:absolute;left:-9999px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;padding:14px 20px;flex-wrap:wrap}
+.back{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,0.03);color:var(--ink);font-weight:700;font-size:14px}
+.back:hover{background:rgba(255,255,255,0.07)}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-size:15px;font-weight:800;letter-spacing:-0.01em}
+.brand span{font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:8px;margin:0 auto}
+.grp{display:flex;gap:2px;padding:3px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid var(--line)}
+.ib{position:relative;width:44px;height:40px;border-radius:11px;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)}
+.ib:hover{background:rgba(255,255,255,0.07);color:var(--ink)}
+.ib[aria-pressed="true"]{background:rgba(201,231,181,0.14);color:var(--lime)}
+.badge{position:absolute;top:4px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--warn);color:#1C1406;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.newsc{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:14px;border:1px solid rgba(201,231,181,0.35);background:rgba(201,231,181,0.08);color:var(--lime);font-weight:700;font-size:14px}
+.newsc:hover{background:rgba(201,231,181,0.16)}
+.av{width:38px;height:38px;border-radius:50%;background:#D7EEC9;color:#1F3D2B;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+
+/* layout */
+.wrap{display:flex;gap:16px;padding:0 20px 20px;min-height:calc(100vh - 72px)}
+.stage{flex:1 1 auto;min-width:0;position:relative;border-radius:28px;overflow:hidden}
+.crumb{position:absolute;top:10px;left:18px;z-index:3;display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,0.05);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.crumb b{color:var(--ink);font-weight:700}
+.zoomer{position:absolute;inset:0;transform-origin:30% 50%;transition:transform .35s ease}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.core{position:absolute;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,rgba(169,217,154,0.10) 0%,rgba(169,217,154,0.04) 55%,transparent 70%)}
+.core::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(169,217,154,0.12)}
+.orb{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F4FBEF 0%,#B7E3A6 30%,#5FA36D 70%,#2A5A3A 100%);
+  box-shadow:0 0 40px rgba(169,217,154,0.55),0 0 90px rgba(124,195,110,0.25)}
+.ring{position:absolute;inset:44px;border-radius:50%;border:2px dotted rgba(201,231,181,0.35);animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.coreq{position:absolute;width:250px;text-align:center;font-size:14px;font-weight:800;line-height:1.3;letter-spacing:-0.01em}
+.coreq span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}
+.area{position:absolute;width:176px;min-height:64px;margin-top:-32px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);
+  background:rgba(14,28,20,0.82);backdrop-filter:blur(6px);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px;transition:border-color .2s,box-shadow .2s,background .2s}
+.area:hover{border-color:rgba(201,231,181,0.3)}
+.area[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px rgba(232,217,168,0.4),0 0 30px rgba(232,217,168,0.18);background:rgba(36,46,30,0.9)}
+.area .n{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;letter-spacing:-0.02em}
+.area .n svg{color:var(--mint)}
+.area .l{font-size:12px;color:var(--muted);font-weight:600}
+.area .flag{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.node{position:absolute;display:flex;align-items:flex-start;gap:9px;padding:4px 8px 4px 0;border:none;background:transparent;cursor:pointer;text-align:left;margin:-9px 0 0 -6px;transition:opacity .3s,transform .3s}
+.node .dot{width:11px;height:11px;margin-top:4px;border-radius:50%;background:#E8D9A8;box-shadow:0 0 10px rgba(232,217,168,0.7);flex:none}
+.node .tx{display:flex;flex-direction:column;gap:3px}
+.node .nm{font-size:13px;font-weight:700;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.node .mt{display:flex;align-items:center;gap:6px}
+.chip{font-size:10px;font-weight:700;letter-spacing:.02em;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,0.07);color:var(--muted)}
+.bars{display:inline-flex;gap:2px;padding:3px;border-radius:5px;background:rgba(255,255,255,0.06)}
+.bars i{width:6px;height:6px;border-radius:1.5px;background:rgba(255,255,255,0.12)}
+.node:hover .nm,.node[aria-pressed="true"] .nm{color:var(--lime)}
+.node[aria-pressed="true"] .dot{background:var(--lime);box-shadow:0 0 0 4px rgba(201,231,181,0.18),0 0 16px var(--lime)}
+.node.dimmed{opacity:.28}
+
+/* list view */
+.list{display:none;position:absolute;inset:56px 18px 18px;overflow:auto;border-radius:20px;border:1px solid var(--line);background:rgba(10,20,14,0.6)}
+.list table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.list th,.list td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line)}
+.list thead th{position:sticky;top:0;background:#112018;font-size:12px;color:var(--muted);font-weight:700}
+.list tbody tr{cursor:pointer}.list tbody tr:hover td{background:rgba(255,255,255,0.03)}
+.list button{border:none;background:none;padding:0;cursor:pointer;font-weight:700;text-align:left}
+.stage.as-list .zoomer{display:none}.stage.as-list .list{display:block}.stage.as-list .legend{display:none}
+@media (max-width:700px){.list{inset:96px 10px 10px}.stage{min-height:720px}}
+
+/* panel */
+.panel{flex:0 0 400px;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:28px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,0.35);max-height:calc(100vh - 92px);position:sticky;top:20px;overflow:auto}
+.cat{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--gold)}
+.cat span{width:34px;height:34px;border-radius:10px;background:rgba(232,217,168,0.1);display:inline-flex;align-items:center;justify-content:center}
+.ptitle{margin:2px 0 0;font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-0.025em}
+.box{border-radius:18px;border:1px solid var(--line);background:var(--card);padding:14px 16px}
+.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.tag i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.upd{flex:1 1 150px;font-size:12px;color:var(--muted);line-height:1.45}
+.open{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,0.07);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
+.open:hover{background:rgba(255,255,255,0.12)}
+.metric{position:relative;overflow:hidden;background:radial-gradient(400px 160px at 0% 100%,rgba(124,195,110,0.18),transparent 70%),rgba(255,255,255,0.04)}
+.metric .lab{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+.metric .pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;border:1px solid rgba(232,217,168,0.5);color:var(--gold)}
+.metric .row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:8px}
+.big{font-size:46px;font-weight:800;letter-spacing:-0.045em;line-height:1}
+.delta{font-size:12px;color:var(--muted);margin-left:8px;display:inline-flex;flex-direction:column;vertical-align:top;margin-top:6px}
+.delta b{font-weight:800}
+.dots{display:flex;align-items:flex-end;gap:3px;height:46px}
+.dots span{display:flex;flex-direction:column-reverse;gap:2px}
+.dots span i{width:3px;height:3px;border-radius:50%;background:rgba(201,231,181,0.35)}
+.dots span.hi i{background:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border-radius:16px;border:1px solid var(--line);background:var(--card);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.tile .tn{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:800;letter-spacing:-0.02em}
+.tile .tn svg{color:var(--mint)}
+.tile .tl{font-size:12px;color:var(--muted);font-weight:600}
+.ai h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}
+.ai h3 svg{color:var(--lime)}
+.ai p{margin:0;font-size:13px;line-height:1.55;color:#CFDDD3}
+.ai p b{color:var(--ink)}
+.ask{margin-top:auto;border-radius:20px;padding:10px;border:1px solid rgba(201,231,181,0.22);background:rgba(10,20,14,0.6);box-shadow:0 0 40px rgba(124,195,110,0.08)}
+.askrow{display:flex;gap:8px;align-items:center}
+.askrow input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:14px;border:none;background:rgba(255,255,255,0.92);color:#17251C;font:inherit;font-size:14px}
+.send{width:44px;height:44px;border-radius:14px;border:none;background:#1F3D2B;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(201,231,181,0.4)}
+.send:hover{background:#2F6B45}
+.askopts{display:flex;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.opt{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,0.04);font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
+.answer{margin-top:8px;font-size:13px;line-height:1.55;color:#CFDDD3;display:none}
+.legend{position:absolute;left:18px;bottom:16px;z-index:3;display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-radius:14px;background:rgba(10,20,14,0.7);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);opacity:0;transition:.2s;padding:12px 18px;border-radius:12px;background:#E9F1EB;color:#17251C;font-size:14px;font-weight:600;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1100px){.wrap{flex-direction:column}.panel{position:static;flex:none;max-height:none}.stage{min-height:640px}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="Canvas.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Workspace</a>
+  <div class="brand"><b>Evidence map</b><span>Decision Compass · every number traced to its source</span></div>
+  <div class="tools" role="toolbar" aria-label="Map tools">
+    <div class="grp">
+      <button class="ib" id="vMap" aria-pressed="true" aria-label="Map view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="12" r="2.5"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="19" cy="19" r="2"></circle><path d="M7.5 12h9.5M7 11c4-5 7-6 10-6M7 13c4 5 7 6 10 6"></path></svg></button>
+      <button class="ib" id="vList" aria-pressed="false" aria-label="List view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg></button>
+    </div>
+    <div class="grp">
+      <button class="ib" id="zIn" aria-label="Zoom in"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+      <button class="ib" id="zOut" aria-label="Zoom out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+    </div>
+    <div class="grp">
+      <button class="ib" id="fIssues" aria-pressed="false" aria-label="Show only items with issues"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16l-6 8v6l-4-2v-4z"></path></svg><span class="badge" id="issueCount">0</span></button>
+    </div>
+  </div>
+  <a class="newsc" href="Scenarios.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New scenario</a>
+  <span class="av" role="img" aria-label="Mona Adel, Economic Analyst">MA</span>
+</header>
+
+<div class="wrap">
+  <section class="stage" id="stage" aria-label="Evidence map">
+    <div class="crumb"><b>Inflation &amp; government expenditure</b> · FY 21/22 to 25/26 · 18 documents</div>
+    <div class="zoomer" id="zoomer">
+      <svg class="links" id="links" aria-hidden="true"></svg>
+      <div class="core" id="core"><div class="ring"></div><div class="orb"></div></div>
+      <div class="coreq" id="coreq">How could rising inflation affect government expenditure?<span>Workspace question</span></div>
+      <div id="areas"></div>
+      <div id="nodes" role="group" aria-label="Evidence in the selected area"></div>
+    </div>
+    <div class="list" id="list"><table><caption class="sr">All evidence in this workspace</caption><thead><tr><th scope="col">Evidence</th><th scope="col">Area</th><th scope="col">Sources</th><th scope="col">Status</th></tr></thead><tbody id="listBody"></tbody></table></div>
+    <div class="legend" aria-label="Evidence strength">
+      <span><i style="background:var(--ok)"></i>Strong</span><span><i style="background:var(--warn)"></i>Partial</span><span><i style="background:var(--bad)"></i>Conflict or missing</span>
+    </div>
+  </section>
+
+  <aside class="panel" id="panel" aria-live="polite" aria-label="Details">
+    <div class="cat" id="pCat"></div>
+    <h1 class="ptitle" id="pTitle"></h1>
+    <div class="box status"><span class="tag" id="pTag"></span><span class="upd" id="pUpd"></span><a class="open" id="pOpen" href="Evidence.dc.html">Open document<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a></div>
+    <div class="box metric">
+      <div class="lab"><span id="mLab"></span><span class="pill" id="mPill"></span></div>
+      <div class="row"><div><span class="big" id="mVal"></span><span class="delta" id="mDelta"></span></div><div class="dots" id="mDots" aria-hidden="true"></div></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="box ai"><h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path></svg>AI analysis</h3><p id="pAI"></p></div>
+    <form class="ask" id="ask">
+      <div class="askrow"><label class="sr" for="q">Ask about this evidence</label><input id="q" placeholder="Ask a question about this…" autocomplete="off"><button class="send" aria-label="Send question"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></div>
+      <div class="askopts"><button type="button" class="opt" data-toast="Assistant: Workspace research assistant">Workspace assistant ▾</button><button type="button" class="opt" id="explain">Explain this number</button></div>
+      <p class="answer" id="answer" role="status"></p>
+    </form>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+var I={
+ infl:'<path d="M4 17l5-5 4 3 7-8"></path><path d="M15 7h5v5"></path>',
+ exp:'<path d="M4 20h16M7 16V9M12 16V5M17 16v-4"></path>',
+ sub:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"></path>',
+ debt:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"></path>',
+ hist:'<circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3 2"></path>'
+};
+function ico(k,s){return '<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">'+I[k]+'</svg>';}
+// status: ok | review | conflict | missing ; str = [green, amber, red] segment colours of 3 bars
+var AREAS=[
+ {id:'infl',name:'Inflation',items:[
+  ['Headline CPI, Nov 2026 · 12.1%','CAPMAS bulletin, p. 2','ok',3,97,'CPI is read from a single official table and matches the CBE monthly release.'],
+  ['Core inflation trend','CBE Monthly Statistical Bulletin','ok',2,94,'Consistent across both CBE releases in the period.'],
+  ['Food price inflation','CAPMAS bulletin, p. 4','ok',2,92,'Feeds the food subsidy scenario through a 0.6 pass-through.'],
+  ['IMF projection, Feb 2027 · 11.0%','IMF country report, p. 12','review',1,81,'A projection, not an outturn. Label it as an outside estimate in the brief.'],
+  ['FX pass-through to prices','Research archive','review',1,76,'Parameter 0.8 set by the researcher. Only one study supports it.'],
+  ['Monthly CPI, 2021–2022','CAPMAS archive','missing',0,0,'Two monthly issues are missing from the collection. Ask Karim to upload them.']]},
+ {id:'exp',name:'Expenditure',items:[
+  ['Total expenditure FY 25/26 · 4,600 bn','Financial Statement, p. 26','ok',3,98,'Budget estimate, not outturn. Matches the Ministry summary table.'],
+  ['Total expenditure FY 24/25 · 3,870 bn','Financial Statement, p. 27','ok',2,96,'Used as the baseline for the +18.9% change.'],
+  ['Goods and services','Financial Statement, p. 29','ok',2,93,'Rises 6.0% under the higher-inflation scenario.'],
+  ['Investments','Financial Statement, p. 31','ok',2,91,'Little direct exposure to inflation in the short run.'],
+  ['Compensation of employees','Financial Statement, p. 28','review',1,72,'Indexation share is assumed, not official. Show it as a range.'],
+  ['Wage bill annex FY 21/22','Ministry of Finance','missing',0,0,'Not found yet. The wage line can\u2019t be estimated without it.'],
+  ['Monthly Financial Report, 3 issues','Ministry of Finance','ok',2,90,'Confirms the in-year spending pace.'],
+  ['Other current spending','Financial Statement, p. 33','ok',1,88,'Small line, low exposure.']]},
+ {id:'sub',name:'Subsidies',items:[
+  ['Food subsidies FY 25/26 · 160.0 bn','Financial Statement, p. 37','conflict',2,84,'Two sources disagree on the FY 23/24 base: 134.2 bn vs 90.0 bn. Pick one definition before comparing years.'],
+  ['Petroleum subsidies · +12.0%','Financial Statement, p. 37','ok',2,93,'Largest exposure in the higher-inflation scenario, through the exchange rate.'],
+  ['Subsidy estimate FY 23/24','2 documents','conflict',2,61,'The 2023 statement uses a narrower definition than the 2025 one.'],
+  ['Ration quantities held fixed','Ministry of Supply circular','ok',1,89,'Explains why food subsidy cost follows prices, not volumes.'],
+  ['Electricity subsidies','Financial Statement, p. 38','review',1,79,'One table cell was split during OCR. Check the page.'],
+  ['Study on subsidy reform 2016/17','Research archive','missing',0,0,'Reference year study not uploaded yet.'],
+  ['Social benefits','Financial Statement, p. 39','ok',2,92,'Part of the 742 bn subsidies, grants and social benefits line.']]},
+ {id:'debt',name:'Interest & debt',items:[
+  ['Domestic interest payments · 2,040 bn','Financial Statement, p. 29','review',2,83,'The number spans two table cells. Compare with the page before accepting.'],
+  ['Interest share of expenditure · 50%','Financial Statement, p. 26','ok',2,95,'Half of the budget goes to interest: the most exposed line.'],
+  ['Policy rate · 20.00%','CBE MPC release','ok',3,99,'Held at the last meeting. Drives repricing of domestic debt.'],
+  ['Repricing share 0.35','Set by Karim Saad','review',1,74,'A researcher assumption. Shown with its source in the brief.'],
+  ['Gross debt 86% of GDP','IMF country report, p. 12','ok',2,90,'Outside estimate for 2025.'],
+  ['T-bill yields, 12 months','CBE auctions','ok',2,92,'Confirms the direction of financing costs.'],
+  ['External debt service','CBE External Position','ok',1,87,'Exposed to the exchange rate rather than inflation.'],
+  ['Debt maturity profile','Debt Management Strategy','review',1,70,'Last published in 2024. May be out of date.'],
+  ['Interest cost FY 21/22','Financial Statement 2021/22, p. 44','ok',2,93,'Historical reference point for the comparison.']]},
+ {id:'hist',name:'Historical context',items:[
+  ['2016/17 subsidy reform','Research archive','missing',0,0,'Reference study missing. The 2016/17 comparison is on hold.'],
+  ['2022 inflation episode','CAPMAS & CBE','ok',2,91,'Closest past case for pass-through to spending.'],
+  ['Budget outturn vs estimate, 5 years','Final accounts','ok',2,88,'Estimates were exceeded by 3\u20137% in high-inflation years.'],
+  ['Earlier interest-cost brief','Workspace WS-009','ok',1,86,'Reused method for repricing share.'],
+  ['Definition change in subsidies, 2023','Financial Statement 2023/24','conflict',2,64,'The reason the two subsidy estimates disagree.']]}
+];
+var ST={ok:['Accepted','var(--ok)','rgba(124,195,110,0.14)'],review:['Needs review','var(--warn)','rgba(224,169,59,0.14)'],conflict:['Conflict','var(--bad)','rgba(233,132,107,0.14)'],missing:['Missing','var(--bad)','rgba(233,132,107,0.14)']};
+var stage=document.getElementById('stage'),zoomer=document.getElementById('zoomer'),svg=document.getElementById('links');
+var state={area:'sub',node:0,issues:false,zoom:1,view:'map'};
+var issues=0;AREAS.forEach(function(a){a.items.forEach(function(it){if(it[2]!=='ok')issues++;});});
+document.getElementById('issueCount').textContent=issues;
+
+function bars(it){var c=it[2]==='ok'?'var(--ok)':it[2]==='review'?'var(--warn)':'var(--bad)';var n=it[2]==='missing'?3:Math.max(1,it[3]);var h='';for(var i=0;i<3;i++)h+='<i style="'+(i<n?'background:'+c:'')+'"></i>';return '<span class="bars" aria-hidden="true">'+h+'</span>';}
+function srcLabel(it){return it[2]==='missing'?'NOT FOUND':(it[3]+' SOURCE'+(it[3]>1?'S':''));}
+
+function layout(){
+  var W=stage.clientWidth,H=stage.clientHeight;
+  var cx=W*0.15,cy=H*0.5;
+  var core=document.getElementById('core');core.style.left=cx+'px';core.style.top=cy+'px';
+  var q=document.getElementById('coreq');q.style.left=(cx-125)+'px';q.style.top=(cy+118)+'px';
+  var ax=W*0.31,gap=Math.min(96,(H-160)/5);
+  var areasEl=document.getElementById('areas');areasEl.innerHTML='';
+  var paths='';
+  AREAS.forEach(function(a,i){
+    var y=cy+(i-2)*gap; a._x=ax; a._y=y;
+    var flag=a.items.some(function(it){return it[2]==='conflict'||it[2]==='missing';});
+    var b=document.createElement('button');b.className='area';b.style.left=ax+'px';b.style.top=y+'px';
+    b.setAttribute('aria-pressed',String(state.area===a.id));
+    b.innerHTML=(flag?'<span class="flag" title="Has conflicts or missing data"></span>':'')+'<span class="n">'+ico(a.id,18)+a.items.length+'</span><span class="l">'+a.name+'</span>';
+    b.setAttribute('aria-label',a.name+', '+a.items.length+' items'+(flag?', has issues':''));
+    b.onclick=function(){state.area=a.id;state.node=0;render(true);};
+    areasEl.appendChild(b);
+    var on=state.area===a.id;
+    paths+='<path d="M'+(cx+40)+','+cy+' C'+(cx+120)+','+cy+' '+(ax-80)+','+y+' '+ax+','+y+'" fill="none" stroke="'+(on?'rgba(232,217,168,0.8)':'rgba(169,217,154,0.25)')+'" stroke-width="'+(on?1.8:1.2)+'"/>';
+  });
+  var A=AREAS.filter(function(a){return a.id===state.area;})[0];
+  var sx=ax+176,sy=A._y;
+  var items=A.items, n=items.length;
+  var ox=sx+24,oy=cy,Rx=Math.max(160,W-sx-260),Ry=Math.min(H*0.42,Rx*1.6);
+  var span=Math.min(1.15,0.18*(n-1)+0.2);
+  var nodesEl=document.getElementById('nodes');nodesEl.innerHTML='';
+  items.forEach(function(it,i){
+    var t=n===1?0:(-span+2*span*i/(n-1));
+    var x=ox+Rx*Math.cos(t), y=oy+Ry*Math.sin(t);
+    var dim=state.issues&&it[2]==='ok';
+    var on=i===state.node;
+    var col=on?'rgba(201,231,181,0.95)':'rgba(232,217,168,'+(dim?0.12:(0.75-Math.abs(t)*0.35))+')';
+    var mx=sx+(x-sx)*0.55;
+    paths+='<path class="fan" d="M'+sx+','+sy+' C'+mx+','+sy+' '+mx+','+y+' '+x+','+y+'" fill="none" stroke="'+col+'" stroke-width="'+(on?2:1.2)+'"/>';
+    var b=document.createElement('button');b.className='node'+(dim?' dimmed':'');b.style.left=x+'px';b.style.top=y+'px';
+    b.style.opacity=dim?'':(on?'1':String(Math.max(0.6,1-Math.abs(t)*0.35)));
+    b.setAttribute('aria-pressed',String(on));
+    b.setAttribute('aria-label',it[0]+'. '+ST[it[2]][0]+'. '+srcLabel(it).toLowerCase());
+    b.innerHTML='<span class="dot"></span><span class="tx"><span class="nm">'+it[0]+'</span><span class="mt"><span class="chip">'+srcLabel(it)+'</span>'+bars(it)+'</span></span>';
+    b.onclick=function(){state.node=i;render(false);};
+    nodesEl.appendChild(b);
+  });
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=paths;
+}
+function animateFan(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  svg.querySelectorAll('path.fan').forEach(function(p,i){var L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset .7s ease '+(i*0.03)+'s';p.style.strokeDashoffset='0';});
+  document.querySelectorAll('.node').forEach(function(n,i){n.animate([{opacity:0,transform:'translateX(-8px)'},{opacity:n.style.opacity||1,transform:'none'}],{duration:400,delay:200+i*30,fill:'backwards'});});
+}
+function panel(){
+  var A=AREAS.filter(function(a){return a.id===state.area;})[0],it=A.items[state.node],st=ST[it[2]];
+  document.getElementById('pCat').innerHTML='<span>'+ico(A.id,18)+'</span>'+A.name;
+  document.getElementById('pTitle').textContent=it[0];
+  var tg=document.getElementById('pTag');tg.innerHTML='<i></i>'+st[0];tg.style.color=st[1];tg.style.background=st[2];
+  document.getElementById('pUpd').innerHTML=it[2]==='missing'?'No document yet. Requested from the researcher.':'Source: <b style="color:var(--ink)">'+it[1]+'</b><br>Last checked 15 Dec 2026';
+  var op=document.getElementById('pOpen');op.style.display=it[2]==='missing'?'none':'';
+  var conf=it[4];
+  document.getElementById('mLab').textContent=it[2]==='missing'?'Data coverage':'Extraction confidence';
+  document.getElementById('mPill').textContent=conf>=90?'High':conf>=75?'Moderate':conf>0?'Low':'None';
+  document.getElementById('mVal').textContent=conf?conf+'%':'0%';
+  document.getElementById('mDelta').innerHTML=it[2]==='missing'?'<b>Not found</b>in collection':(it[3]>1?'<b>'+it[3]+' sources</b>agree':'<b>1 source</b>only');
+  var d='',seed=conf||20;for(var k=0;k<22;k++){var h=Math.max(1,Math.round((Math.sin(k*0.7+seed)*0.5+0.5)*6+(k>13&&k<17?4:0)));var s='';for(var j=0;j<h;j++)s+='<i></i>';d+='<span'+(k===15?' class="hi"':'')+'>'+s+'</span>';}
+  document.getElementById('mDots').innerHTML=d;
+  var tl=[['doc',it[2]==='missing'?0:it[3],'Sources'],['link',2+(state.node%4),'Linked findings'],['scn',it[2]==='ok'?3:1,'Scenarios using it'],['ppl',it[2]==='ok'?2:3,'People involved']];
+  var TI={doc:'<path d="M6 4h9l3 3v13H6z"></path><path d="M9 10h6M9 14h6"></path>',link:'<path d="M10 14l4-4M8 16a3 3 0 0 1 0-4.2l2-2M16 8a3 3 0 0 1 0 4.2l-2 2"></path>',scn:'<path d="M4 18c4 0 6-12 10-12s4 6 6 6"></path>',ppl:'<circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 11a3 3 0 1 0 0-6M21 20c0-2.6-1.6-4.8-4-5.6"></path>'};
+  document.getElementById('tiles').innerHTML=tl.map(function(t){return '<div class="tile"><span class="tn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">'+TI[t[0]]+'</svg>'+t[1]+'</span><span class="tl">'+t[2]+'</span></div>';}).join('');
+  var lead=it[2]==='ok'?'<b>Ready to use.</b> ':it[2]==='review'?'<b>Check before use.</b> ':it[2]==='conflict'?'<b>Resolve the conflict.</b> ':'<b>Fill the gap.</b> ';
+  document.getElementById('pAI').innerHTML=lead+it[5];
+  document.getElementById('answer').style.display='none';
+}
+function list(){
+  var h='';AREAS.forEach(function(a){a.items.forEach(function(it,i){if(state.issues&&it[2]==='ok')return;var st=ST[it[2]];
+    h+='<tr data-a="'+a.id+'" data-i="'+i+'"><td><button>'+it[0]+'</button></td><td>'+a.name+'</td><td>'+(it[2]==='missing'?'None':it[3])+'</td><td><span class="tag" style="color:'+st[1]+';background:'+st[2]+'"><i></i>'+st[0]+'</span></td></tr>';});});
+  var tb=document.getElementById('listBody');tb.innerHTML=h;
+  tb.querySelectorAll('tr').forEach(function(tr){tr.onclick=function(){state.area=tr.dataset.a;state.node=+tr.dataset.i;panel();};});
+}
+function render(anim){layout();panel();list();if(anim)animateFan();}
+function setView(v){state.view=v;stage.classList.toggle('as-list',v==='list');document.getElementById('vMap').setAttribute('aria-pressed',String(v==='map'));document.getElementById('vList').setAttribute('aria-pressed',String(v==='list'));}
+document.getElementById('vMap').onclick=function(){setView('map');};
+document.getElementById('vList').onclick=function(){setView('list');};
+document.getElementById('zIn').onclick=function(){state.zoom=Math.min(1.4,state.zoom+0.1);zoomer.style.transform='scale('+state.zoom+')';};
+document.getElementById('zOut').onclick=function(){state.zoom=Math.max(0.7,state.zoom-0.1);zoomer.style.transform='scale('+state.zoom+')';};
+document.getElementById('fIssues').onclick=function(){state.issues=!state.issues;this.setAttribute('aria-pressed',String(state.issues));
+  if(state.issues){var A=AREAS.filter(function(a){return a.id===state.area;})[0];var k=A.items.findIndex(function(it){return it[2]!=='ok';});if(k>=0)state.node=k;}
+  render(false);toast(state.issues?'Showing only items that need attention':'Showing all evidence');};
+var tt;function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},2400);}
+document.querySelectorAll('[data-toast]').forEach(function(b){b.onclick=function(){toast(b.dataset.toast);};});
+function answer(qText){var A=AREAS.filter(function(a){return a.id===state.area;})[0],it=A.items[state.node];var a=document.getElementById('answer');
+  a.innerHTML='<b style="color:var(--ink)">Assistant (draft):</b> '+(it[2]==='missing'?'There is no document for this yet, so I can\u2019t give a figure. '+it[5]:'This comes from '+it[1]+'. '+it[5]+' Confidence '+it[4]+'%.')+(qText?' You asked: \u201c'+qText.replace(/</g,'&lt;')+'\u201d.':'');a.style.display='block';}
+document.getElementById('explain').onclick=function(){answer('');};
+document.getElementById('ask').onsubmit=function(e){e.preventDefault();var q=document.getElementById('q');answer(q.value.trim());q.value='';};
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){render(false);},120);});
+if(window.innerWidth<900)setView('list');
+render(true);
+})();
+</script>
+</body>
+</html>
