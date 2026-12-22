@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="app.css?v=1">
+<script src="app.js?v=1"></script>
 <title>Workspace canvas · Decision Compass</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -127,6 +128,15 @@ nav[aria-label$="steps"] a[aria-current]{background:#EAF3E6 !important}
 nav[aria-label$="steps"] a[aria-current] span{background:#1F3D2B !important;border-color:#1F3D2B !important;color:#FFFFFF !important}
 .mono{font-family:'Manrope',sans-serif !important;font-variant-numeric:tabular-nums;font-weight:700}
 </style>
+<!--dcmeta-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Clickable prototype: turn a fiscal question into a cited brief, with every figure linked to its source page. Illustrative data.">
+<meta property="og:title" content="Workspace canvas · Decision Compass">
+<meta property="og:description" content="Clickable prototype: turn a fiscal question into a cited brief, with every figure linked to its source page. Illustrative data.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://haddeershukr.github.io/decision-compass-prototype/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<!--/dcmeta-->
 </head>
 <body>
 <div class="app">
@@ -138,7 +148,7 @@ nav[aria-label$="steps"] a[aria-current] span{background:#1F3D2B !important;bord
     <div class="ttl"><small>WORKSPACE · ANALYSIS STAGE</small><h1 style="margin:0;font-size:16px;font-weight:700">Inflation → government expenditure</h1></div>
     <nav class="seg" aria-label="Workspace views">
       <a href="EvidenceMap.html">Evidence map</a>
-      <a href="Workspace.dc.html" aria-current="page">Classic canvas</a>
+      <a href="Workspace.dc.html" aria-current="page">Canvas</a>
       <a href="Canvas.dc.html">Overview</a>
       <a href="Report.dc.html">Report</a>
     </nav>
@@ -222,28 +232,28 @@ const KIT=[
  ['05','REPORTING','#17251C',[['Report section','output','Report section','Report section · draft','draft'],['Executive summary','output','Executive summary','Report section','draft'],['Note','note','Team note','You · now']]]
 ];
 const SEED=()=>({nodes:[
- ['q',0,40,'question','Rising inflation → government expenditure','6 dimensions · period TBC',''],
+ ['q',0,40,'question','Rising inflation → government expenditure','6 dimensions · FY 21/22 to 25/26',''],
  ['s1',0,190,'source','State Budget Financial Statement','MoF · Arabic, 64 pp',''],
- ['s2',0,310,'source','Monthly inflation note','CBE · English',''],
- ['s3',0,430,'source','Subsidy reform study','Institutional archive · historical',''],
- ['s4',0,550,'source','Fiscal Monitor annex','International source · English',''],
+ ['s2',0,310,'source','Monthly CPI bulletin','CAPMAS · Arabic / English',''],
+ ['s3',0,430,'source','Financial Statement 2021/22','MoF · Arabic, historical',''],
+ ['s4',0,550,'source','IMF country report','IMF · English',''],
  ['e1',1,130,'fact','Food subsidies rise to EGP 160.0 bn','E1 · p.37','ok'],
- ['e2',1,250,'fact','Interest = 50% of spending','E2 · p.12','review'],
+ ['e2',1,250,'fact','Interest was 47% of spending','E2 · p.12','review'],
  ['e3',1,370,'fact','Headline CPI at 12.1%','E3 · p.2','ok'],
  ['c1',1,490,'ai','Subsidy: earlier vs current','Different base definitions','conflict'],
- ['g1',1,620,'gap','Wage bill projection missing','No source found','review'],
+ ['g1',1,620,'gap','Wage indexation rule missing','No source found','review'],
  ['a1',2,150,'fact','CPI vs policy rate trend','Indicator comparison',''],
  ['a2',2,300,'ai','Rate ↔ interest cost link','Association, not causality','draft'],
- ['a3',2,450,'ai','Fiscal impact by spending line','Interest, subsidies, wages','draft'],
+ ['a3',2,450,'ai','Fiscal impact by spending line','Interest, goods, subsidies','draft'],
  ['sc',3,130,'assume','Baseline + 2 alternatives','Higher inflation · faster disinflation',''],
  ['di',3,280,'ai','Top risk: interest costs','Decision insight','review'],
  ['r1',3,430,'output','Executive summary','Report section · v3','draft'],
- ['n1',3,600,'note','Ask MoF team for wage data','Mona · today','']
+ ['n1',3,600,'note','Ask MoF team for the wage rule','Mona · today','']
 ].map(([id,lane,y,kind,title,sub,st])=>({id,x:lane*LANE_W+20,y,kind,title,sub,st,notes:''})),
 edges:[['s1','e1'],['s4','e2'],['s2','e3'],['s1','c1'],['s3','c1'],['e3','a1'],['e2','a2'],['a1','a2'],['e1','a3'],['c1','a3'],['a2','a3'],['g1','a3'],['a3','sc'],['a3','di'],['sc','di'],['di','r1'],['e1','r1'],['g1','n1']],
 comments:{r1:[{who:'Dr. Hany',t:'Can we show the wage line as a range?'},{who:'Karim Saad',t:'Interest share checked against p.12.'}]}});
 
-const KEY='dc-workspace-v1';
+const KEY='dc-workspace-v2';
 let S, sel='r1', selEdge=null, trace=true, zoom=1, tab='inspector', layers={source:true,ai:true,assume:true};
 let undo=[], versions;
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.nodes){S=j.state||j;versions=j.versions;}}catch(e){}
@@ -382,7 +392,7 @@ function renderPane(){
   <label class="fld">Notes<textarea id="fNotes" placeholder="Why this card matters, limits, assumptions">${esc(n.notes||'')}</textarea></label>
   <h4>TRACED FROM (${up.length})</h4>${up.length?`<ul class="lst">${up.map(mini).join('')}</ul>`:'<p class="muted">Nothing. This card is a starting point.</p>'}
   <h4>FEEDS INTO (${down.length})</h4>${down.length?`<ul class="lst">${down.map(mini).join('')}</ul>`:'<p class="muted">Nothing yet. Drag its ● handle to another card.</p>'}
-  <div class="acts"><button class="sbtn" id="dup">Duplicate</button><button class="sbtn danger" id="del">Delete card</button>${n.kind==='output'?'<a class="sbtn pri" href="Report.dc.html">Open in report</a>':''}${n.kind==='source'?'<a class="sbtn pri" href="Document.dc.html">Open document</a>':''}</div>`;
+  <div class="acts"><button class="sbtn" id="dup">Duplicate</button><button class="sbtn danger" id="del">Delete card</button>${n.kind==='output'?'<a class="sbtn pri" href="Report.dc.html">Open in report</a>':''}${n.kind==='source'?'<a class="sbtn pri" href="'+DC.docHref(/2021/.test(n.title)?"fs22":/CPI|inflation/i.test(n.title)?"cpi":/IMF/.test(n.title)?"imf":"fs26",1)+'">Open document</a>':''}</div>`;
  const upd=(f,v)=>{snap();n[f]=v;render();save();};
  $('fTitle').oninput=e=>{n.title=e.target.value;const el=document.querySelector(`.node[data-id="${sel}"] .t`);el&&(el.textContent=n.title);save();};
  $('fTitle').onchange=()=>render();
@@ -401,7 +411,7 @@ function arrange(){snap();const order=['question','source','fact','gap','ai','as
 /* ---------- versions ---------- */
 function renderVersions(){$('vlist').innerHTML=versions.map((v,i)=>`<button class="vchip" data-v="${i}" aria-current="${!!v.live}">${esc(v.name)}</button>`).join('');
  document.querySelectorAll('.vchip').forEach(b=>b.onclick=()=>{const v=versions[+b.dataset.v];if(v.live){toast('You are on the live version');return;}
-  if(!v.data){toast(v.name+' is an earlier snapshot of the example');return;}snap();S=JSON.parse(v.data);sel=null;render();save();toast('Restored '+v.name+'. Ctrl+Z to go back');});}
+  if(!v.data){snap();S=SEED();if(/^v1/.test(v.name)){S.nodes=S.nodes.filter(n=>!/^(sc|di|n1|r1)$/.test(n.id));S.edges=S.edges.filter(e=>e.every(x=>S.nodes.some(n=>n.id===x)));}sel=null;render();save();toast(v.name+' restored. Ctrl+Z to go back');return;}snap();S=JSON.parse(v.data);sel=null;render();save();toast('Restored '+v.name+'. Ctrl+Z to go back');});}
 $('btnSaveV').onclick=()=>{versions.forEach(v=>{if(v.live){v.live=false;v.name=v.name.replace(' · live','');}});versions.push({name:'v'+(versions.length+1)+' · live',data:JSON.stringify(S),live:true});
  versions.slice(0,-1).forEach(v=>{if(!v.data)v.data=null});save();renderVersions();toast('Version saved');};
 
@@ -413,7 +423,7 @@ const setZ=z=>{zoom=Math.max(.5,Math.min(1.6,Math.round(z*10)/10));render();};
 $('zIn').onclick=()=>setZ(zoom+.1);$('zOut').onclick=()=>setZ(zoom-.1);$('zReset').onclick=()=>setZ(1);
 $('btnUndo').onclick=doUndo;
 function doUndo(){if(!undo.length){toast('Nothing to undo');return;}S=JSON.parse(undo.pop());if(sel&&!byId(sel))sel=null;selEdge=null;render();save();}
-$('btnBlank').onclick=()=>{if(!confirm('Start a blank canvas? You can undo this.'))return;snap();S={nodes:[],edges:[],comments:{}};sel=null;render();save();toast('Blank canvas. Drag a block from the toolkit to start');};
+$('btnBlank').onclick=()=>{snap();S={nodes:[],edges:[],comments:{}};sel=null;render();save();toast('Blank canvas. Ctrl+Z brings the example back');};
 $('btnReset').onclick=()=>{snap();S=SEED();sel='r1';render();save();toast('Example restored');};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPane();});
 document.addEventListener('keydown',e=>{const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
