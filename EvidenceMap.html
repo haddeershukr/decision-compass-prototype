@@ -347,7 +347,7 @@ function panel(){
   document.getElementById('mLab').textContent=it[2]==='missing'?'Data coverage':'Extraction confidence';
   document.getElementById('mPill').textContent=conf>=90?'High':conf>=75?'Moderate':conf>0?'Low':'None';
   document.getElementById('mVal').textContent=conf?conf+'%':'0%';
-  document.getElementById('mDelta').innerHTML=it[2]==='missing'?'<b>Not found</b>in collection':(it[3]>1?'<b>'+it[3]+' sources</b>agree':'<b>1 source</b>only');
+  document.getElementById('mDelta').innerHTML=it[2]==='missing'?'<b>Not found</b>in collection':(it[2]==='conflict'?'<b>'+it[3]+' sources</b>disagree':it[3]>1?'<b>'+it[3]+' sources</b>agree':'<b>1 source</b>only');
   var d='',seed=conf||20;for(var k=0;k<22;k++){var h=Math.max(1,Math.round((Math.sin(k*0.7+seed)*0.5+0.5)*6+(k>13&&k<17?4:0)));var s='';for(var j=0;j<h;j++)s+='<i></i>';d+='<span'+(k===15?' class="hi"':'')+'>'+s+'</span>';}
   document.getElementById('mDots').innerHTML=d;
   var tl=[['doc',it[2]==='missing'?0:it[3],'Sources'],['link',2+(state.node%4),'Linked findings'],['scn',it[2]==='ok'?3:1,'Scenarios using it'],['ppl',it[2]==='ok'?2:3,'People involved']];
